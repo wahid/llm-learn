@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside an LLM</title>
+<meta name="claude:search" content="An interactive 3D learning game that explains how large language models work, from tokens, embeddings, positions and attention to training, feedback, RAG, efficiency and a real model running in the browser, ending with building a tiny GPT in Python. Each level has basics, code and math tiers, hints and a final exam. Clean Apple-style light and dark interface with soft cards and blue accents, like an explorable explanation or interactive course.">
+<meta name="description" content="Learn how large language models work by playing: 15 interactive 3D levels with code, math and a real model running in your browser.">
+<link rel="canonical" href="https://wahid.github.io/llm-learn/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inside an LLM: learn how LLMs work by playing">
+<meta property="og:description" content="15 interactive 3D levels with code, math and a real model running in your browser.">
+<meta property="og:url" content="https://wahid.github.io/llm-learn/">
+<meta property="og:image" content="https://wahid.github.io/llm-learn/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wahid.github.io/llm-learn/og.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+</head>
+<body>
+
+<div class="top">
+<header>
+  <a class="brand" href="#" aria-label="Inside an LLM"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><g fill="#fff"><circle cx="9" cy="11" r="2.4"/><circle cx="9" cy="21" r="2.4"/><circle cx="16" cy="16" r="2.4"/><circle cx="23" cy="11" r="2.4"/><circle cx="23" cy="21" r="2.4"/></g><g stroke="#fff" stroke-width="1.4" opacity=".75"><path d="M9 11L16 16M9 21L16 16M16 16L23 11M16 16L23 21"/></g></svg><h1>Inside an LLM</h1></a>
+  <div id="tiers" role="group" aria-label="Difficulty tier">
+    <button data-t="1"><span>Basics</span><small></small></button>
+    <button data-t="2"><span>Code</span><small></small></button>
+    <button data-t="3"><span>Math</span><small></small></button>
+  </div>
+  <div class="tright">
+    <div id="prog"><div id="pbar"><i></i></div><span id="ptxt"></span></div>
+    <button class="hbtn quiet" id="glossB"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h7.5A2.5 2.5 0 0 1 13 5v8.5H5.5A2.5 2.5 0 0 1 3 11z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 11a2.5 2.5 0 0 1 2.5-2.5H13" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span>Glossary</span></button>
+    <button class="hbtn" id="langB" aria-label="Switch language">NL</button>
+  </div>
+</header>
+</div>
+<div class="app">
+<aside id="side" aria-label="Course outline"><nav id="nav"></nav></aside>
+<main class="wrap">
+<div id="stage">
+  <div id="hud"><div id="hudT"><small>Level 1</small>Tokens</div><div id="hudH"><svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5a5.5 5.5 0 1 1-5.2 3.7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M2.2 3.2l.6 3 3-.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Drag to rotate</div></div>
+  <div id="glfail">3D needs WebGL, and it isn't available in this browser. The lessons and the Python lab still work.</div>
+</div>
+
+<div id="panel">
+
+<section class="lv" id="tok">
+  <div class="card">
+    <h2>Text becomes tokens</h2>
+    <p>A model never sees letters. A <b>tokenizer</b> chops text into chunks from a fixed vocabulary, and each chunk becomes a number, its token ID. Common words stay whole, rare words split into pieces, and numbers often split digit by digit.</p>
+    <p class="real">Real models: 100k to 200k tokens in the vocabulary, learned with byte-pair encoding. On average a token is about 4 characters of English.</p>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+    <input type="text" id="tokIn" value="Transformers are unbelievably good in 2026" aria-label="Text to tokenize">
+    <div class="row"><button id="realB">Use the real GPT-4 tokenizer</button><span class="note" id="realN"></span></div>
+    <div class="note" id="tokStat"></div>
+    <div class="goal" id="tokGoal">Challenge: guess the token count correctly 3 times.</div>
+    <div id="tokQ"></div>
+    <div class="fb" id="tokFb"></div>
+    <div class="foot"><button class="pyjump" data-s="0">Try it in Python</button><button class="pri nextlv" data-next="emb" hidden>Next level →</button></div>
+  </div>
+</section>
+
+<section class="lv" id="emb" hidden>
+  <div class="card">
+    <h2>Tokens become points in space</h2>
+    <p>Each token ID looks up a vector called an <b>embedding</b>. During training, tokens that are used in similar ways drift close together, and directions in the space take on meaning. The arrow from "man" to "king" is roughly the same arrow as from "woman" to "queen".</p>
+    <p class="real">Real models use 4,000 to 16,000 dimensions. This is a 3D slice. Drag the scene to look around.</p>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+    <div class="row" id="embBtns"></div>
+    <div class="fb" id="embFb">Pick an equation.</div>
+    <div class="goal" id="embGoal">Challenge: try all 3 equations.</div>
+    <div class="foot"><button class="pyjump" data-s="5">Try it in Python</button><button class="pri nextlv" data-next="att" hidden>Next level →</button></div>
+  </div>
+</section>
+
+<section class="lv" id="att" hidden>
+  <div class="card">
+    <h2>Attention: words look back at words</h2>
+    <p>This is the core of the Transformer. In every layer, each token decides which earlier tokens matter to it and pulls information from them. That's how <b>"it"</b> works out what it refers to. Tokens can only look <b>back</b>, which is what lets the model generate one token at a time.</p>
+    <p class="real">Real models run dozens of attention heads per layer, across roughly 100 layers, each head tracking a different kind of relationship.</p>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+    <div class="row"><button id="attA" class="pri">Sentence A</button><button id="attB">Sentence B</button></div>
+    <h3>Tap the word "it" attends to most</h3>
+    <div class="chips" id="attOut"></div>
+    <div class="fb" id="attFb"></div>
+    <div class="goal" id="attGoal">Challenge: get both sentences right.</div>
+    <div class="foot"><button class="pyjump" data-s="2">Try it in Python</button><button class="pri nextlv" data-next="gen" hidden>Next level →</button></div>
+  </div>
+</section>
+
+<section class="lv" id="gen" hidden>
+  <div class="card">
+    <h2>Predict, pick, repeat</h2>
+    <p>After all the layers, the model outputs a <b>probability for every token</b> in its vocabulary. One token is picked and appended, and the whole thing runs again. <b>Temperature</b> reshapes the odds: low means always take the favourite, high means flatten the odds towards chaos.</p>
+    <p class="real">This toy only looks at the last word, learned from 11 sentences. A real model weighs the entire context through every layer.</p>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+    <div id="genText" class="big"></div>
+    <label for="temp">Temperature <b id="tempV" style="color:var(--mint)">1.0</b></label>
+    <input type="range" id="temp" min="0.1" max="2.5" step="0.1" value="1">
+    <div class="chips" id="genOpts"></div>
+    <div class="row"><button class="pri" id="genSample">Sample</button><button id="genAuto">Sample ×8</button><button id="genReset">Reset</button></div>
+    <div class="goal" id="genGoal">Challenge: generate a 12-word text.</div>
+    <div class="foot"><button class="pyjump" data-s="3">Try it in Python</button><button class="pri nextlv" data-next="train" hidden>Next level →</button></div>
+  </div>
+</section>
+
+<section class="lv" id="train" hidden>
+  <div class="card">
+    <h2>Training: rolling downhill</h2>
+    <p>The model starts with random weights. <b>Loss</b> measures how wrong its guess was. The surface shows the loss for every combination of two weights: the scores for "mat" and "dog" in "the cat sat on the ___". <b>Gradient descent</b> means stepping downhill, over and over. The surface is the real cross-entropy loss with weight decay, so the bowl has a floor.</p>
+    <p class="real">Real pre-training does this over hundreds of billions of weights at once, trillions of times, for months.</p>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+    <label for="lr">Learning rate (step size) <b id="lrV" style="color:var(--mint)">1.0</b></label>
+    <input type="range" id="lr" min="0.1" max="8" step="0.1" value="1">
+    <div class="row"><button class="pri" id="trStep">1 step</button><button id="trMany">Train ×25</button><button id="trReset">New random start</button></div>
+    <div id="trStat" class="note"></div>
+    <div class="goal" id="trainGoal">Challenge: reach the valley floor. Then try a learning rate of 7 and watch it bounce.</div>
+    <div class="foot"><button class="pyjump" data-s="4">Try it in Python</button><button class="pri nextlv" data-next="rl" hidden>Next level →</button></div>
+  </div>
+</section>
+
+<section class="lv" id="rl" hidden>
+  <div class="card">
+    <h2>Learning from feedback</h2>
+    <p>A pre-trained model only continues text. To turn it into an assistant, people (and AI judges following written principles) compare pairs of answers. A <b>reward model</b> learns those preferences, and reinforcement learning pushes the model toward high-reward answers. You're the judge here.</p>
+    <p class="real">Labs also reward answers that can be checked automatically, like passing tests or a correct math result. That's where "reasoning" models come from.</p>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+    <h3 id="rlPrompt"></h3>
+    <div id="rlOpts" style="display:grid;gap:10px"></div>
+    <div class="fb" id="rlFb"></div>
+    <div class="goal" id="rlGoal">Challenge: judge all 3 pairs.</div>
+    <div class="foot"><button class="pyjump" data-s="8">Try it in Python</button><button class="pri nextlv" data-next="agent" hidden>Next level →</button></div>
+  </div>
+</section>
+
+<section class="lv" id="agent" hidden>
+  <div class="card">
+    <h2>Tools are just more text</h2>
+    <p>The model can only write tokens. Tool use works because it learned to write a structured <b>tool call</b>. Your code runs the real function and pastes the result back into the <b>context window</b>, then the model keeps predicting. MCP, agents and RAG are all this loop.</p>
+    <p class="real">There's no memory between requests. Every call resends the whole context.</p>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+    <div class="fb" id="agFb" style="font-weight:400"></div>
+    <div class="note" id="agTok"></div>
+    <div class="row"><button class="pri" id="agStep">Next step</button><button id="agReset">Restart</button></div>
+    <p class="note" style="margin:0">Weather numbers are sample data.</p>
+    <div class="goal" id="agentGoal">Challenge: run the loop to the final answer.</div>
+    <div class="foot"><button class="pyjump" data-s="6">Try it in Python</button><button class="pri nextlv" data-next="py" hidden>Next level →</button></div>
+  </div>
+</section>
+
+<section class="lv" id="py" hidden>
+  <div class="card">
+    <h2>Python lab</h2>
+    <p>Real Python with numpy, running in your browser through Pyodide. Every script rebuilds one level from scratch. Two helpers draw into the 3D stage: <code>show_bars(dict)</code> and <code>show_points(dict)</code>.</p>
+    <p class="note" style="margin:0">The first run downloads Python, about 10 MB. Ctrl/Cmd + Enter runs the script.</p>
+  </div>
+  <div class="card" style="display:grid;gap:12px">
+    <div class="chips" id="snips"></div>
+    <textarea id="code" spellcheck="false" aria-label="Python code"></textarea>
+    <div class="row"><button class="pri" id="run">Run ▶</button><button id="clr">Clear output</button><button id="rst">Reset script</button><span id="pyStatus"></span></div>
+    <pre id="pyOut" aria-live="polite"></pre>
+    <div class="goal" id="pyGoal">Challenge: run a script that draws something in 3D.</div>
+    <div class="foot"><button class="pri nextlv" data-next="" hidden>Next level →</button></div>
+  </div>
+</section>
+
+<section class="lv" id="fin" hidden>
+  <div class="card" style="background:var(--accent);color:#fff">
+    <h2 id="finT">All 8 levels cleared</h2>
+    <p id="finN"></p>
+  </div>
+</section>
+</div>
+</main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/core.js"></script>
+<script src="js/hf.js"></script>
+<script src="js/engine3d.js"></script>
+<script src="js/game.js"></script>
+<script src="js/levels/tokens.js"></script>
+<script src="js/levels/embeddings.js"></script>
+<script src="js/levels/position.js"></script>
+<script src="js/levels/attention.js"></script>
+<script src="js/levels/block.js"></script>
+<script src="js/levels/generation.js"></script>
+<script src="js/levels/training.js"></script>
+<script src="js/levels/feedback.js"></script>
+<script src="js/levels/tools.js"></script>
+<script src="js/levels/rag.js"></script>
+<script src="js/levels/efficiency.js"></script>
+<script src="js/levels/realmodel.js"></script>
+<script src="js/python-lab.js"></script>
+<script src="js/levels/capstone.js"></script>
+<script src="js/levels/exam.js"></script>
+<script src="js/hints.js"></script>
+<script src="js/tiers.js"></script>
+<script src="js/share.js"></script>
+<script src="js/glossary.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

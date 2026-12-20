@@ -1,0 +1,22 @@
+Object.assign(scenes,{tok:tokScene,emb:embScene,att:attScene,gen:genScene,train:trScene,rl:rlScene,agent:agScene,py:pyScene});
+
+/* boot */
+function start(d){
+  if(d&&d.done)S=Object.assign(S,d);
+  setupHints();
+  tokQuiz();trNew();loadSnip(0);
+  if(S.code)$('#code').value=S.code;
+  attSet.call(null,'A');
+  for(const k of Object.keys(S.done)){const g=$('#'+k+'Goal');if(g)g.classList.add('won');const nb=$('#'+k+' .nextlv');if(nb)nb.hidden=false;}
+  inits.forEach(f=>f());
+  setupHints();applyLang();realUI();
+  resize();show(S.tab);
+  document.fonts?.ready.then(()=>scenes[S.tab]());
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+// Offline support (GitHub Pages / localhost). Sandboxed previews refuse service workers, which is fine.
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))&&!/claude\.ai|claudeusercontent/.test(location.hostname)){
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
