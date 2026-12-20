@@ -113,3 +113,16 @@ test('language, tier and progress survive a reload', async ({ page }) => {
   await expect(page.locator('#tiers button.on')).toHaveAttribute('data-t', '2');
   await expect(page.locator('#att')).toBeVisible();
 });
+
+test('each tier returns to the level you were on', async ({ page }) => {
+  await open(page);
+  await level(page, 'block');          // Basics: Inside a block
+  await tier(page, '3');
+  await level(page, 'exam');           // Math: Final exam
+  await tier(page, '1');
+  await expect(page.locator('#block')).toBeVisible();
+  await tier(page, '3');
+  await expect(page.locator('#exam')).toBeVisible();
+  await tier(page, '2');               // never visited: stays on the current level
+  await expect(page.locator('#exam')).toBeVisible();
+});

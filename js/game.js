@@ -19,6 +19,7 @@ function nav(){
   $$('#tiers button').forEach(b=>{const tt=+b.dataset.t,c=LV.filter(([id])=>isDone(id,tt)).length;b.querySelector('small').textContent=c+"/"+LV.length;});
 }
 function show(t){
+  S.tabByTier=S.tabByTier||{};S.tabByTier[S.tier||1]=t;
   S.tab=t;$$('.lv:not(#fin)').forEach(s=>s.hidden=s.id!==t);nav();
   const i=LV.findIndex(l=>l[0]===t);
   $('#hudT').innerHTML=`<small>${L('level')} ${i+1}</small>${esc(lvName(t,LV[i][1]))}`;

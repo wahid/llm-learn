@@ -174,7 +174,13 @@ document.addEventListener('click',e=>{
     const k=b.dataset.k,[id,rest]=k.split('@'),[t,i]=rest.split('#').map(Number),x=TIER[id][t].tasks[i];
     if(+b.dataset.j===0)passTask(k);else passTask(k,'m:'+b.dataset.j);
   }
-  const tb=e.target.closest('#tiers button');if(tb){S.tier=+tb.dataset.t;tierUI();}
+  const tb=e.target.closest('#tiers button');if(tb){
+    // each tier remembers the level you were on; a tier you haven't visited keeps the current level
+    S.tabByTier=S.tabByTier||{};S.tabByTier[curT()]=S.tab;
+    S.tier=+tb.dataset.t;tierUI();
+    const back=S.tabByTier[S.tier];
+    if(back&&back!==S.tab&&LV.some(l=>l[0]===back)){show(back);window.scrollTo({top:0,behavior:'smooth'});}
+  }
   const cb=e.target.closest('.calc button');if(cb)checkCalc(cb.dataset.c);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.calc input')){const b=e.target.parentElement.querySelector('button');if(b)checkCalc(b.dataset.c);}});
