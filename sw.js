@@ -11,6 +11,7 @@ const SHELL = [
   './js/glossary.js',
   './js/hf.js',
   './js/hints.js',
+  './js/highlight.js',
   './js/i18n.js',
   './js/levels/attention.js',
   './js/levels/block.js',

@@ -174,7 +174,7 @@
   </div>
   <div class="card" style="display:grid;gap:12px">
     <div class="chips" id="snips"></div>
-    <textarea id="code" spellcheck="false" aria-label="Python code"></textarea>
+    <div class="editor"><pre class="hl" aria-hidden="true"><code id="codeHl" class="language-python"></code></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python code"></textarea></div>
     <div class="row"><button class="pri" id="run">Run ▶</button><button id="clr">Clear output</button><button id="rst">Reset script</button><span id="pyStatus"></span></div>
     <pre id="pyOut" aria-live="polite"></pre>
     <div class="goal" id="pyGoal">Challenge: run a script that draws something in 3D.</div>
@@ -195,6 +195,9 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>window.Prism={manual:true};</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/hf.js"></script>
 <script src="js/engine3d.js"></script>
@@ -212,6 +215,7 @@
 <script src="js/levels/efficiency.js"></script>
 <script src="js/levels/realmodel.js"></script>
 <script src="js/python-lab.js"></script>
+<script src="js/highlight.js"></script>
 <script src="js/levels/capstone.js"></script>
 <script src="js/levels/exam.js"></script>
 <script src="js/hints.js"></script>

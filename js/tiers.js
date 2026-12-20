@@ -133,7 +133,7 @@ function renderTier(id){
   }
   const nb=$('#'+id+' .nextlv');if(nb)nb.hidden=!isDone(id);
   if(t===1&&isDone(id))g.classList.add('won');
-  math(deep);math(box);glossWrap(deep);
+  math(deep);math(box);glossWrap(deep);highlightIn(deep);highlightIn(box);
 }
 // Renders a quiz or calculation task, including its answered state.
 // S.q[k]: 1 = answered correctly, 'm:<choice>' = answered wrongly (the correct answer is shown).

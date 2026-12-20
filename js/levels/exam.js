@@ -74,7 +74,7 @@ function exRender(){
     if(a)body+=`<div class="verdict ${a.ok?'good':'badv'}"><b>${a.ok?'Correct':'Not quite'}</b>${a.ok?'':`The correct answer is: <b style="display:inline">${esc(x.opts[0])}</b>. `}${esc(x.why)}</div>`;
   }
   box.innerHTML=`<div style="display:grid;gap:14px">${bar}<div class="note">Question ${EX.i+1} of ${EX.qs.length}</div><div class="exq"><div style="font-weight:500">${esc(x.q)}</div>${x.code?`<pre class="code"><code>${esc(x.code)}</code></pre>`:''}${body}</div>${a?`<div class="row"><button class="pri" id="exNext">${EX.i===EX.qs.length-1?'See my result':'Next question'}</button></div>`:''}</div>`;
-  math(box);
+  math(box);highlightIn(box);
   if(S.tab==='exam')buildExam();
 }
 function buildExam(){

@@ -223,3 +223,23 @@ abbr.g{text-decoration:underline dotted var(--mute);text-underline-offset:3px;cu
 .prog2 i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 @media(max-width:760px){#prog{display:none}#glossB span{display:none}.brand h1{font-size:14px}}
 [hidden]{display:none!important}
+
+/* syntax highlighting (GitHub-style colours) */
+:root{--tk-key:light-dark(#cf222e,#ff7b72);--tk-str:light-dark(#0a3069,#a5d6ff);--tk-com:light-dark(#6e7781,#8b949e);--tk-num:light-dark(#0550ae,#79c0ff);--tk-fn:light-dark(#8250df,#d2a8ff);--tk-bi:light-dark(#953800,#ffa657)}
+.token.comment{color:var(--tk-com);font-style:italic}
+.token.string,.token.triple-quoted-string,.token.string-interpolation{color:var(--tk-str)}
+.token.keyword{color:var(--tk-key)}
+.token.boolean,.token.number{color:var(--tk-num)}
+.token.function,.token.class-name{color:var(--tk-fn)}
+.token.builtin,.token.decorator{color:var(--tk-bi)}
+.token.operator,.token.punctuation{color:var(--code-ink)}
+.token.interpolation .token.punctuation{color:var(--tk-key)}
+/* live editor: highlighted <pre> under a transparent textarea with identical metrics */
+.editor{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--code-bg);overflow:hidden}
+.editor:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.editor pre.hl,.editor textarea{font:13px/1.6 var(--mono);tab-size:4;white-space:pre;padding:14px;margin:0;border:0;letter-spacing:0;word-spacing:0}
+.editor pre.hl{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:var(--code-ink)}
+.editor pre.hl code{background:none;padding:0;font:inherit;display:block;min-width:max-content}
+.editor #code{position:relative;display:block;background:transparent!important;color:transparent!important;caret-color:var(--ink);border:0!important;border-radius:0!important;outline:none}
+.editor #code::selection{background:var(--accent-soft);color:transparent}
+code,pre,textarea,.editor *,.big,.calc input{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
