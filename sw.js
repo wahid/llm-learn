@@ -1,6 +1,6 @@
 /* Offline support: precache the app shell, cache CDN libraries (three.js, KaTeX, Pyodide, fonts)
    as they are used. Model files from Hugging Face are cached by Transformers.js itself. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = [
   './', './index.html', './css/style.css', './manifest.webmanifest',
   './data/gpt_weights.json', './py/gpt_ref.py', './icons/icon.svg', './icons/icon-192.png',

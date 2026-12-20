@@ -123,6 +123,25 @@ test('each tier returns to the level you were on', async ({ page }) => {
   await expect(page.locator('#block')).toBeVisible();
   await tier(page, '3');
   await expect(page.locator('#exam')).toBeVisible();
-  await tier(page, '2');               // never visited: stays on the current level
+  await tier(page, '2');               // never visited: first unfinished level
+  await expect(page.locator('#tok')).toBeVisible();
+});
+
+test('tier memory works with progress saved before the feature existed', async ({ page }) => {
+  // progress in the old format (no per-tier memory), written before the page loads
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('inside-an-llm:v1', JSON.stringify({ tab: 'exam', tier: 3, done: { tok: 1, emb: 1 }, q: {}, hint: {} }));
+    }
+  });
+  await page.goto('/');
   await expect(page.locator('#exam')).toBeVisible();
+  await tier(page, '1');
+  await expect(page.locator('#pos')).toBeVisible();   // first unfinished Basics level
+  await level(page, 'train');
+  await tier(page, '3');
+  await expect(page.locator('#exam')).toBeVisible();
+  await tier(page, '1');
+  await expect(page.locator('#train')).toBeVisible();
 });

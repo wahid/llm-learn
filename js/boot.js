@@ -3,6 +3,7 @@ Object.assign(scenes,{tok:tokScene,emb:embScene,att:attScene,gen:genScene,train:
 /* boot */
 function start(d){
   if(d&&d.done)S=Object.assign(S,d);
+  S.tabByTier=S.tabByTier||{};if(!S.tabByTier[S.tier||1])S.tabByTier[S.tier||1]=S.tab;
   setupHints();
   tokQuiz();trNew();loadSnip(0);
   if(S.code)$('#code').value=S.code;

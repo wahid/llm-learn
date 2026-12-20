@@ -178,8 +178,10 @@ document.addEventListener('click',e=>{
     // each tier remembers the level you were on; a tier you haven't visited keeps the current level
     S.tabByTier=S.tabByTier||{};S.tabByTier[curT()]=S.tab;
     S.tier=+tb.dataset.t;tierUI();
-    const back=S.tabByTier[S.tier];
-    if(back&&back!==S.tab&&LV.some(l=>l[0]===back)){show(back);window.scrollTo({top:0,behavior:'smooth'});}
+    // no remembered level yet (new tier, or progress saved before this feature): resume at the first unfinished level
+    let back=S.tabByTier[S.tier];
+    if(!back||!LV.some(l=>l[0]===back))back=(LV.find(([id])=>!isDone(id))||LV[0])[0];
+    if(back!==S.tab){show(back);window.scrollTo({top:0,behavior:'smooth'});}
   }
   const cb=e.target.closest('.calc button');if(cb)checkCalc(cb.dataset.c);
 });
