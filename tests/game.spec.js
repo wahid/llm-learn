@@ -102,3 +102,14 @@ test('capstone: the reference GPT generates text @python', async ({ page }) => {
   await expect(page.locator('#capRunSt')).toContainText('Done', { timeout: 150_000 });
   await expect(page.locator('#capOut')).toContainText('the cat');
 });
+
+test('language, tier and progress survive a reload', async ({ page }) => {
+  await open(page);
+  await page.click('#langB');
+  await tier(page, '2');
+  await level(page, 'att');
+  await page.reload();
+  await expect(page.locator('#tok h2')).toHaveText('Tekst wordt tokens');
+  await expect(page.locator('#tiers button.on')).toHaveAttribute('data-t', '2');
+  await expect(page.locator('#att')).toBeVisible();
+});

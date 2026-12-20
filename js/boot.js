@@ -13,8 +13,18 @@ function start(d){
   resize();show(S.tab);
   document.fonts?.ready.then(()=>scenes[S.tab]());
 }
+// Save progress and settings (language, tier, answers, code) in this browser, so a reload keeps them.
+const STORE_KEY='inside-an-llm:v1';
+function loadLocal(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'null');}catch(e){return null;}}
+function saveLocal(){try{localStorage.setItem(STORE_KEY,JSON.stringify(S));}catch(e){}}
+setInterval(saveLocal,2000);
+addEventListener('pagehide',saveLocal);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveLocal();});
+document.addEventListener('click',()=>setTimeout(saveLocal,0));
+
 window.claude?.hot?.snapshot?.(()=>S);
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+const boot=d=>start(d&&d.done?d:(loadLocal()||{}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 
 // Offline support (GitHub Pages / localhost). Sandboxed previews refuse service workers, which is fine.
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))&&!/claude\.ai|claudeusercontent/.test(location.hostname)){
